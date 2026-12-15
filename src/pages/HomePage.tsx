@@ -21,7 +21,7 @@ export default function HomePage() {
     <div className="min-h-full bg-ink-50">
       {/* ── Hero ── */}
       <section className="relative isolate min-h-[100svh] overflow-hidden bg-brand-950 text-white">
-        <img src="/hero.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-70" onError={(e) => (e.currentTarget.style.display = 'none')} />
+        <img src={`${import.meta.env.BASE_URL}hero.jpg`} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-70" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950 via-brand-950/80 to-brand-950/10" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950 via-transparent to-brand-950/40" />
 
