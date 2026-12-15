@@ -264,6 +264,8 @@ export const PRODUCTS: Product[] = [
   p('household', 'Dove', 'Dove Beauty Cream Bar, 4 pcs', '4×90 g', 24900, 'box', ['#ffffff', '#1d3a7a', '#d4af37'], 'Moisturising beauty bars.', { size: [0.2, 0.05, 0.13], sub: 'Beauty Bar ×4' }),
   p('household', 'Bozor', 'Garbage Bags 60 L, 20 pcs', '20 pcs', 9900, 'box', ['#1a1a1a', '#ffd23f', '#ffffff'], 'Strong garbage bags with ties.', { size: [0.12, 0.12, 0.07], sub: 'Bags 60 L' }),
   p('household', 'Fairy', 'Fairy Platinum Capsules', '27 pcs', 89900, 'box', ['#1a1a1a', '#d4af37', '#1d7a3a'], 'Dishwasher capsules, all-in-one.', { size: [0.2, 0.18, 0.11], sub: 'Platinum ×27' }),
+  // Appended (not inserted beside Red Bull) so earlier product ids, which carry a sequence number, stay stable for saved carts.
+  p('drinks', 'Monster Energy', 'Monster Energy Ultra', '0.5 L', 17900, 'can', ['#e6eaed', '#16181a', '#6cc4de'], 'Zero-sugar energy drink with a light, crisp citrus taste. 500 ml can.', { size: can05, text: 'MONSTER', sub: 'Energy · Ultra · Zero Sugar' }),
 ]
 
 export const PRODUCT_BY_ID: Record<string, Product> = Object.fromEntries(PRODUCTS.map((x) => [x.id, x]))
