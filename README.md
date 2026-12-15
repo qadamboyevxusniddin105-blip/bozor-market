@@ -1,0 +1,94 @@
+# Bozor Market — 3D supermarket
+
+A walk-through 3D grocery store. Customers enter at the front door, walk the aisles in first person, pick products off the shelves, fill a cart and place a delivery order — priced in Uzbek so'm.
+
+![Bozor Market](public/hero.jpg)
+
+## Quick start
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # type-check + production build → dist/
+```
+
+Runs with **no backend**: the bundled catalog (136 products) is used and orders are saved in the browser. Add Supabase (below) for a real catalog, stock and orders.
+
+## What's inside
+
+| Area | Details |
+| --- | --- |
+| **Store** | 40 × 32 m hall: 7 double-sided gondolas with end caps, back-wall glass-door fridges (dairy and chilled drinks), deli counter, bakery wall + tandir-non tables, angled produce tables + vegetable wall, promo pallets, 6 checkout lanes with impulse racks, customer service desk, shopping carts, glazed entrance with street outside |
+| **Products** | ~25 k (Low) to ~56 k (High) individual items, generated from a planogram: each product gets facings, stacking and depth rows that fit its shelf. Packaging (cans, PET and glass bottles, cartons, chip bags, jars, tubs, trays, loaves, produce…) is built procedurally; labels, price tags and signs are drawn on canvas |
+| **Rendering** | One instanced mesh per product per 7 m cell (frustum + distance culling), fixtures merged into one draw call per material, one atlas for every price tag, PBR materials with reflections from a light-former environment, shadow-mapped key light. *High* adds N8AO ambient occlusion, bloom, SMAA and vignette |
+| **Navigation** | WASD / arrows, Shift to run, pointer-lock mouse look (falls back to drag-to-look), circle-vs-box collision, head bob, live minimap (click to walk there). Mobile: joystick + swipe to look + tap to pick |
+| **Interaction** | Crosshair (or cursor) hover highlights the exact item and shows name + price. Click → details panel (packshot, price, stock, barcode, description, quantity, Add to cart). **E** quick-adds, **C** opens the cart. Search and category chips fly you to the shelf and highlight the facing |
+| **Cart** | Zustand + `persist` (survives refresh). Quantities clamp to stock; weighed goods step by 0.5 kg. Drawer in the store and a full cart page |
+| **Checkout** | Contact, Tashkent district + address, courier / express / pickup, cash / card on delivery, Payme / Click. Live validation, server-side re-pricing when Supabase is connected, order confirmation page |
+
+### Controls
+
+| Desktop | Mobile |
+| --- | --- |
+| `W A S D` walk, `Shift` faster | Left joystick |
+| Mouse look (click the store to lock, `Esc` to release) or drag | Drag anywhere |
+| Click a product — details | Tap a product |
+| `E` add the product you're looking at | **Add** button |
+| `C` cart · `Esc` close panels | Cart button |
+
+Graphics quality (Low / Medium / High) is in the ⓘ panel and is chosen automatically on first visit (Low on touch devices).
+
+## Supabase
+
+1. Create a project, open the SQL editor and run `supabase/schema.sql`, then `supabase/seed.sql`
+   (regenerate it from the catalog with `npm run seed:sql`).
+2. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+
+Then products load from the `products` table (falling back to the bundled catalog if the request fails) and orders go through `place_order`, which:
+
+- ignores client prices and re-prices every line from the database,
+- merges duplicate lines, validates quantities (whole pieces, 0.5 kg steps), name, phone and address,
+- locks product rows, checks and decrements stock in one transaction,
+- computes the delivery fee server-side (keep it in sync with `src/lib/pricing.ts`).
+
+RLS: products are public read-only; `orders` / `order_items` have no client access at all — they are only reachable through `place_order` and `get_order` (lookup by the order's unguessable UUID).
+
+The schema was executed against PostgreSQL 16 during development: happy path, re-pricing, stock decrement, free-delivery threshold, every validation error and the permission rules were checked.
+
+### Online payments (Payme / Click)
+
+```
+browser ── place_order ──▶ Postgres (order = pending_payment)
+browser ── create-payment ──▶ Edge Function (merchant keys) ──▶ hosted checkout URL
+provider ── merchant callbacks ──▶ payment-webhook ──▶ order = confirmed
+```
+
+- `supabase/functions/create-payment` builds the Payme / Click checkout URL server-side.
+- `supabase/functions/payment-webhook` is a **deliberate 501 stub** that documents the Payme JSON-RPC and Click Prepare/Complete methods it must implement.
+- The browser never marks anything as paid. Online options stay **disabled** in the UI until `VITE_ONLINE_PAYMENTS=enabled` is set, which you should only do after the webhook is implemented and tested in the providers' sandbox.
+
+## Project structure
+
+```
+src/
+  data/catalog.ts          products (UZS prices, EAN-13 barcodes, packaging specs), categories, store info
+  three/layout.ts          procedural store: fixtures, planograms, colliders, pick boxes, anchors, ray picking
+  three/geometries.ts      unit-size packaging geometries with label/body material slots
+  three/materials.ts       product label textures, floor/wood/pegboard textures, signs, price-tag atlas
+  lib/packArt.ts           2D packaging artwork shared by 3D labels and UI packshots
+  lib/packshot.ts          product images rendered from the packaging spec
+  components/scene/*       R3F scene: building, fixtures, products, tags, signs, carts, player, effects
+  components/hud/*         in-store UI: top bar, search, categories, product panel, cart drawer, minimap…
+  pages/*                  main menu, store, cart, checkout, order confirmation
+  services/*               products, orders, payments (Supabase or local)
+  store/*                  Zustand stores (catalog, cart, UI)
+supabase/                  schema, seed, edge functions
+```
+
+## Limitations
+
+- **Product images are rendered, not photographed.** No licensed product photos are bundled, so each product gets a packshot drawn from its packaging spec. Set `image_url` in the database to use real photos in the UI (the 3D labels stay procedural).
+- **Brand packaging is "inspired by" only**: brand colours and names, no logos or trademarked artwork.
+- **Online payment is architecture only** (see above) — it can't be completed without merchant accounts.
+- **Without Supabase, orders stay in the browser** and the UI says so on the checkout and confirmation pages.
+- Performance was profiled only with software WebGL (no GPU in the build environment): memory is stable, but real frame rates on phones should be checked on devices. Use *Low* quality on older phones.
