@@ -1,5 +1,7 @@
 # Bozor Market — 3D supermarket
 
+<img src="public/xusniddin-logo.png" alt="Xusniddin logo" width="28" align="absmiddle" /> **Xusniddin tomonidan yaratilgan** (created by Xusniddin)
+
 A walk-through 3D grocery store. Customers enter at the front door, walk the aisles in first person, pick products off the shelves, fill a cart and place a delivery order — priced in Uzbek so'm.
 
 ![Bozor Market](public/hero.jpg)
@@ -24,6 +26,8 @@ Runs with **no backend**: the bundled catalog (136 products) is used and orders 
 | **Navigation** | WASD / arrows, Shift to run, pointer-lock mouse look (falls back to drag-to-look), circle-vs-box collision, head bob, live minimap (click to walk there). Mobile: joystick + swipe to look + tap to pick |
 | **Interaction** | Crosshair (or cursor) hover highlights the exact item and shows name + price. Click → details panel (packshot, price, stock, barcode, description, quantity, Add to cart). **E** quick-adds, **C** opens the cart. Search and category chips fly you to the shelf and highlight the facing |
 | **Cart** | Zustand + `persist` (survives refresh). Quantities clamp to stock; weighed goods step by 0.5 kg. Drawer in the store and a full cart page |
+| **Hand basket** | You carry a basket in first person. Everything you add flies off the shelf into it and lands on the pile (tall items lie down, up to 40 shown). It sways as you walk |
+| **Kassa** | Walk into any of the 6 checkout lanes: a prompt offers to unload the basket. Items move onto the belt one by one, the belt rolls, then the checkout page opens |
 | **Checkout** | Contact, Tashkent district + address, courier / express / pickup, cash / card on delivery, Payme / Click. Live validation, server-side re-pricing when Supabase is connected, order confirmation page |
 
 ### Controls
@@ -35,6 +39,7 @@ Runs with **no backend**: the bundled catalog (136 products) is used and orders 
 | Click a product — details | Tap a product |
 | `E` add the product you're looking at | **Add** button |
 | `C` cart · `Esc` close panels | Cart button |
+| In a checkout lane: `Space` or **Pay** — unload the basket | **Pay** button |
 
 Graphics quality (Low / Medium / High) is in the ⓘ panel and is chosen automatically on first visit (Low on touch devices).
 

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import type { Product } from '../../types.ts'
 import { EYE_HEIGHT, SPAWN, pickRay, resolveCollisions, type Layout } from '../../three/layout.ts'
-import { input, player, useUI } from '../../store/ui.ts'
+import { basketFx, input, player, useUI } from '../../store/ui.ts'
 import { useCart } from '../../store/cart.ts'
 import { getProductImage } from '../../lib/packshot.ts'
 import { formatQty } from '../../lib/pricing.ts'
@@ -45,6 +45,18 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
   })
   const ray = useRef(new THREE.Raycaster())
 
+  /** Remember where a picked item stands so the basket can fly it in from the shelf. */
+  const noteOrigin = (hit: number) => {
+    const b = layout.pickBoxes
+    basketFx.origin = {
+      productId: products[layout.pickProduct[hit]].id,
+      x: (b[hit * 6] + b[hit * 6 + 3]) / 2,
+      y: b[hit * 6 + 1],
+      z: (b[hit * 6 + 2] + b[hit * 6 + 5]) / 2,
+      at: performance.now(),
+    }
+  }
+
   // ── pick helpers ──
   const pickFromNdc = (nx: number, ny: number) => {
     ray.current.setFromCamera(new THREE.Vector2(nx, ny), camera)
@@ -57,12 +69,17 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
     sceneBridge.tapAt = (nx, ny) => {
       const hit = pickFromNdc(nx, ny)
       const ui = useUI.getState()
-      if (hit >= 0) ui.select(products[layout.pickProduct[hit]].id)
-      else if (ui.selectedId) ui.select(null)
+      if (hit >= 0) {
+        noteOrigin(hit)
+        ui.select(products[layout.pickProduct[hit]].id)
+      } else if (ui.selectedId) ui.select(null)
     }
     sceneBridge.quickAdd = () => {
       const h = useUI.getState().hovered
-      if (h) quickAddProduct(products[layout.pickProduct[h.pick]])
+      if (h) {
+        noteOrigin(h.pick)
+        quickAddProduct(products[layout.pickProduct[h.pick]])
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, products, camera])
@@ -80,6 +97,7 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
       if (e.code === 'KeyE') sceneBridge.quickAdd()
       if (e.code === 'KeyF' || e.code === 'Enter') {
         if (ui.hovered) {
+          noteOrigin(ui.hovered.pick)
           ui.select(products[layout.pickProduct[ui.hovered.pick]].id)
           if (document.pointerLockElement) document.exitPointerLock()
         }
@@ -139,6 +157,7 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
       if (ui.cartOpen) ui.setCartOpen(false)
       if (document.pointerLockElement === el) {
         if (ui.hovered) {
+          noteOrigin(ui.hovered.pick)
           ui.select(products[layout.pickProduct[ui.hovered.pick]].id)
           document.exitPointerLock()
         }
@@ -147,6 +166,7 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
       const r = el.getBoundingClientRect()
       const hit = pickFromNdc(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       if (hit >= 0) {
+        noteOrigin(hit)
         ui.select(products[layout.pickProduct[hit]].id)
         return
       }
@@ -217,6 +237,8 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
         s.tp = null
         ;[s.x, s.z] = resolveCollisions(layout.colliders, s.x, s.z, RADIUS)
       }
+    } else if (useUI.getState().kassa) {
+      s.vx = s.vz = 0
     } else {
       const k = input.keys
       let f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0)

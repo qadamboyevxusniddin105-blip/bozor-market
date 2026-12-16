@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, CreditCard, MapPin, MousePointer2, Phone, ShoppingBasket, Truck, Footprints, Store } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../components/ui/Logo.tsx'
+import { CreatorBadge } from '../components/ui/CreatorBadge.tsx'
 import { ProductImage } from '../components/ui/ProductImage.tsx'
 import { CATEGORIES, STORE_INFO } from '../data/catalog.ts'
 import { useCatalog } from '../store/catalog.ts'
@@ -27,6 +28,9 @@ export default function HomePage() {
 
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
           <Logo light />
+          <span className="hidden md:block">
+            <CreatorBadge />
+          </span>
           <div className="flex items-center gap-2">
             <Link to="/cart" className="hidden items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white sm:inline-flex">
               <ShoppingBasket size={17} /> Cart {items > 0 && <span className="rounded-full bg-sun-400 px-1.5 text-xs font-bold text-ink-950">{items}</span>}
@@ -36,6 +40,10 @@ export default function HomePage() {
             </Link>
           </div>
         </nav>
+
+        <div className="flex justify-center px-5 md:hidden">
+          <CreatorBadge size="sm" />
+        </div>
 
         <div className="mx-auto flex max-w-7xl flex-col justify-center px-5 pb-16 pt-[9vh] sm:px-8 lg:pt-[14vh]">
           <p className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur animate-fade-up">
@@ -157,7 +165,10 @@ export default function HomePage() {
 
       <footer className="border-t border-ink-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-400 sm:px-8">
-          <Logo compact />
+          <span className="flex flex-wrap items-center gap-3">
+            <Logo compact />
+            <CreatorBadge tone="light" size="sm" />
+          </span>
           <p>© {new Date().getFullYear()} Bozor Market · Prices in Uzbek so'm (UZS), VAT included</p>
         </div>
       </footer>

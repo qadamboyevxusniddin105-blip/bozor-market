@@ -43,6 +43,9 @@ interface UIState {
   quality: Quality
   toasts: Toast[]
   teleport: TeleportRequest | null
+  /** set while the player is unloading the basket at a checkout lane */
+  kassa: { lane: number; startedAt: number } | null
+  setKassa: (k: { lane: number; startedAt: number } | null) => void
   setHovered: (h: Hover | null) => void
   select: (id: string | null) => void
   setFocus: (id: string | null) => void
@@ -69,6 +72,8 @@ export const useUI = create<UIState>((set, get) => ({
   quality: defaultQuality(),
   toasts: [],
   teleport: null,
+  kassa: null,
+  setKassa: (k) => set({ kassa: k }),
   setHovered(h) {
     const cur = get().hovered
     if (cur?.pick === h?.pick) return
@@ -101,3 +106,8 @@ export const input = {
 }
 
 export const player = { x: 0, z: 0, yaw: 0, pitch: 0, moving: false }
+
+/** Where the last picked product sits on the shelf, so the basket can animate it flying in. */
+export const basketFx = {
+  origin: null as null | { productId: string; x: number; y: number; z: number; at: number },
+}

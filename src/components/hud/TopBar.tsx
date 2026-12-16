@@ -2,6 +2,7 @@ import { ArrowLeft, Info, ShoppingBasket } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LogoMark } from '../ui/Logo.tsx'
+import { CreatorMark } from '../ui/CreatorBadge.tsx'
 import { SearchBox } from './SearchBox.tsx'
 import { useCart, cartTotals } from '../../store/cart.ts'
 import { useCatalog } from '../../store/catalog.ts'
@@ -36,6 +37,12 @@ export function TopBar({ onFind }: { onFind: (productId: string) => void }) {
         <div className="ml-1 hidden leading-tight md:block">
           <p className="font-display text-[15px] font-bold">Bozor Market</p>
           <p className="text-[11px] text-white/55">Yunusobod · Open till 23:00</p>
+        </div>
+        <span className="mx-2 h-7 w-px bg-white/15" aria-hidden />
+        <CreatorMark className="h-8 w-8" />
+        <div className="ml-1 hidden leading-tight lg:block" data-testid="creator-credit">
+          <p className="bg-gradient-to-r from-sun-300 to-sun-500 bg-clip-text font-display text-[14px] font-extrabold text-transparent">Xusniddin</p>
+          <p className="text-[11px] text-white/55">tomonidan yaratilgan</p>
         </div>
       </div>
 

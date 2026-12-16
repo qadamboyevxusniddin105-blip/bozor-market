@@ -14,7 +14,7 @@ export function StartOverlay({ mobile, onEnter }: { mobile: boolean; onEnter: ()
       <div className="glass w-full max-w-md rounded-3xl p-7 text-white shadow-2xl animate-fade-up">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sun-400">Xush kelibsiz · Welcome</p>
         <h1 className="mt-2 text-3xl font-extrabold leading-tight">You are at the entrance of {STORE_INFO.name}</h1>
-        <p className="mt-2 text-sm text-white/65">Grab a cart, walk the aisles and pick anything off the shelves. Your basket follows you to checkout.</p>
+        <p className="mt-2 text-sm text-white/65">Grab a basket, walk the aisles and pick anything off the shelves — it drops into your basket. When you’re done, walk into a checkout lane (Kassa) to pay.</p>
         <ul className="mt-6 space-y-3 text-sm">
           {mobile ? (
             <>

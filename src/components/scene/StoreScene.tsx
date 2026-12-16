@@ -15,6 +15,7 @@ import { Signs } from './Signs.tsx'
 import { Carts } from './Carts.tsx'
 import { Highlight } from './Highlight.tsx'
 import { Player } from './Player.tsx'
+import { Basket } from './Basket.tsx'
 import { Effects } from './Effects.tsx'
 
 interface Props {
@@ -56,6 +57,8 @@ export default function StoreScene({ layout, products, quality, mobile, onReady 
       <Carts layout={layout} />
       <Highlight layout={layout} products={products} />
       <Player layout={layout} products={products} mobile={mobile} />
+      {/* after Player so it follows this frame's camera, not the previous one */}
+      <Basket layout={layout} hiRes={quality !== 'low'} />
       {quality === 'high' && <Effects />}
     </Canvas>
   )

@@ -78,6 +78,8 @@ export interface Layout {
   tags: PriceTag[]
   signs: Sign[]
   carts: { x: number; z: number; rotY: number }[]
+  /** checkout lanes: belt centre x, belt start/end z, and the customer queue strip beside it */
+  lanes: { x: number; beltZ0: number; beltZ1: number; beltY: number; queue: Box2 }[]
   fixtures: Box2[]
   anchors: (Anchor | null)[]
   categoryAnchors: Partial<Record<CategoryId, Anchor>>
@@ -124,6 +126,7 @@ export function buildLayout(products: Product[], quality: 'low' | 'medium' | 'hi
   const tags: PriceTag[] = []
   const signs: Sign[] = []
   const carts: Layout['carts'] = []
+  const checkoutLanes: Layout['lanes'] = []
   const anchors: (Anchor | null)[] = products.map(() => null)
   const lights: Layout['lights'] = []
   let facings = 0
@@ -661,6 +664,7 @@ export function buildLayout(products: Product[], quality: 'low' | 'medium' | 'hi
       })
       collide(rx - 0.17, z0, rx + 0.16, z0 + 1.42)
       collide(lx - 0.45, z0, lx + 1.22, z1)
+      checkoutLanes.push({ x: lx, beltZ0: z0 + 0.06, beltZ1: z0 + 1.45, beltY: 0.88, queue: { minX: rx + 0.1, minZ: z0 - 0.7, maxX: lx - 0.4, maxZ: z1 - 0.3 } })
     })
     lights.push({ x: -2.5, z: 11.8, len: 20, alongZ: false })
     signs.push({ pos: [-2.5, 3.6, 9.6], rotY: 0, w: 6, h: 0.7, title: 'CHECKOUT · KASSA', subtitle: 'Cash · Uzcard · Humo · Visa', color: '#0f7a4a', style: 'aisle' })
@@ -729,6 +733,7 @@ export function buildLayout(products: Product[], quality: 'low' | 'medium' | 'hi
     tags,
     signs,
     carts,
+    lanes: checkoutLanes,
     fixtures,
     anchors,
     categoryAnchors,
