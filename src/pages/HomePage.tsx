@@ -90,7 +90,7 @@ export default function HomePage() {
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {[
             { icon: Footprints, title: 'Walk in first person', text: 'WASD and mouse on desktop, joystick and swipe on mobile. Aisle signs and the live floor map keep you oriented.' },
-            { icon: MousePointer2, title: 'Pick from the shelf', text: 'Look at any product to see its price. Click for details, barcode and stock, then drop it into your basket.' },
+            { icon: MousePointer2, title: 'Pick from the shelf', text: 'Look at any product to see its price. Click for details, barcode and stock, then drop it into your cart.' },
             { icon: Truck, title: 'Checkout & delivery', text: 'Courier in 2 hours, express in 45 minutes or pickup. Pay cash or card on delivery.' },
           ].map((c, i) => (
             <div key={c.title} className="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-ink-100">

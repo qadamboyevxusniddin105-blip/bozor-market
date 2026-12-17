@@ -33,6 +33,7 @@
   --animate-fade-up: fade-up 0.5s var(--ease-spring) both;
   --animate-pop: pop 0.35s var(--ease-spring) both;
   --animate-slide-in: slide-in 0.45s var(--ease-spring) both;
+  --animate-print: print 1.8s cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 
 @keyframes fade-up {
@@ -46,6 +47,11 @@
 @keyframes slide-in {
   from { transform: translateX(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
+}
+/* receipt feeding out of the till printer */
+@keyframes print {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
 }
 @keyframes bump {
   0%, 100% { transform: scale(1); }
@@ -85,4 +91,12 @@ h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.02em; }
 }
 .btn-ghost {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium text-ink-700 transition hover:bg-ink-100 active:scale-[0.98];
+}
+
+/* thermal receipt paper: torn zigzag bottom edge */
+.receipt-paper {
+  --zig: 9px;
+  padding-bottom: calc(var(--zig) + 20px);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
 }

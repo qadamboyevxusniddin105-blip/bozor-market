@@ -25,7 +25,7 @@ export default function CartPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-3xl font-bold sm:text-4xl">Shopping cart</h1>
-            <p className="mt-1 text-ink-500">{items} {items === 1 ? 'item' : 'items'} in your basket</p>
+            <p className="mt-1 text-ink-500">{items} {items === 1 ? 'item' : 'items'} in your cart</p>
           </div>
           {lines.length > 0 && (
             <button onClick={clear} className="btn-ghost text-sm text-red-600 hover:bg-red-50">

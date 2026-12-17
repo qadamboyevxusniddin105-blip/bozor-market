@@ -10,6 +10,9 @@ import { mulberry } from './geometries.ts'
 
 export const STORE = { minX: -20, maxX: 20, minZ: -16, maxZ: 16, height: 5.4 }
 export const EYE_HEIGHT = 1.65
+/** names on the cashiers' badges, one per checkout lane */
+export const CASHIERS = ['Dilnoza', 'Jasur', 'Madina', 'Sardor', 'Nilufar', 'Bekzod']
+
 export const SPAWN = { x: 13, z: 13.2, yaw: 0.25 }
 
 export type MatKey =
@@ -79,7 +82,7 @@ export interface Layout {
   signs: Sign[]
   carts: { x: number; z: number; rotY: number }[]
   /** checkout lanes: belt centre x, belt start/end z, and the customer queue strip beside it */
-  lanes: { x: number; beltZ0: number; beltZ1: number; beltY: number; queue: Box2 }[]
+  lanes: { x: number; beltZ0: number; beltZ1: number; beltY: number; queue: Box2; cashier: { x: number; z: number; name: string } }[]
   fixtures: Box2[]
   anchors: (Anchor | null)[]
   categoryAnchors: Partial<Record<CategoryId, Anchor>>
@@ -643,12 +646,14 @@ export function buildLayout(products: Product[], quality: 'low' | 'medium' | 'hi
       box('steel', lx - 0.31, 0.9, z0 + 0.75, 0.04, 0.07, 1.5)
       box('steel', lx + 0.31, 0.9, z0 + 0.75, 0.04, 0.07, 1.5)
       box('black', lx, 0.88, z0 + 1.6, 0.4, 0.04, 0.3) // scanner glass
-      // cashier station
-      box('counter', lx + 0.85, 0.4, zc + 0.3, 0.7, 0.8, 1.2)
-      box('black', lx + 0.62, 1.15, zc + 0.1, 0.05, 0.32, 0.42) // monitor
-      box('screen', lx + 0.595, 1.15, zc + 0.1, 0.005, 0.28, 0.38)
-      box('steel', lx + 0.62, 0.96, zc + 0.1, 0.04, 0.2, 0.04)
-      box('black', lx + 0.42, 0.95, zc + 0.55, 0.09, 0.03, 0.16) // card terminal
+      // cashier's side: the till sits on the counter, the cashier on a stool right beside the scanner
+      box('black', lx + 0.3, 1.12, zc + 0.75, 0.05, 0.3, 0.4) // monitor facing the cashier
+      box('screen', lx + 0.325, 1.12, zc + 0.75, 0.005, 0.26, 0.36)
+      box('steel', lx + 0.3, 0.95, zc + 0.75, 0.04, 0.16, 0.04)
+      box('black', lx - 0.33, 0.9, zc + 0.75, 0.09, 0.03, 0.16) // card terminal on the customer side
+      box('counter', lx + 1.0, 0.38, zc + 0.95, 0.4, 0.76, 0.5) // cash drawer unit behind the cashier
+      box('steel', lx + 0.95, 0.31, zc + 0.27, 0.05, 0.62, 0.05) // stool post
+      box('black', lx + 0.95, 0.63, zc + 0.27, 0.34, 0.04, 0.34) // stool seat
       // lane light pole
       box('steel', lx - 0.38, 1.3, z0 + 0.05, 0.05, 2.6, 0.05)
       signs.push({ pos: [lx - 0.38, 2.75, z0 + 0.05], rotY: 0, w: 0.42, h: 0.42, number: String(li + 1), title: '', color: '#0f7a4a', style: 'lane' })
@@ -664,7 +669,14 @@ export function buildLayout(products: Product[], quality: 'low' | 'medium' | 'hi
       })
       collide(rx - 0.17, z0, rx + 0.16, z0 + 1.42)
       collide(lx - 0.45, z0, lx + 1.22, z1)
-      checkoutLanes.push({ x: lx, beltZ0: z0 + 0.06, beltZ1: z0 + 1.45, beltY: 0.88, queue: { minX: rx + 0.1, minZ: z0 - 0.7, maxX: lx - 0.4, maxZ: z1 - 0.3 } })
+      checkoutLanes.push({
+        x: lx,
+        beltZ0: z0 + 0.06,
+        beltZ1: z0 + 1.45,
+        beltY: 0.88,
+        queue: { minX: rx + 0.1, minZ: z0 - 1.2, maxX: lx - 0.4, maxZ: z1 - 0.3 },
+        cashier: { x: lx + 0.95, z: zc + 0.27, name: CASHIERS[li % CASHIERS.length] },
+      })
     })
     lights.push({ x: -2.5, z: 11.8, len: 20, alongZ: false })
     signs.push({ pos: [-2.5, 3.6, 9.6], rotY: 0, w: 6, h: 0.7, title: 'CHECKOUT · KASSA', subtitle: 'Cash · Uzcard · Humo · Visa', color: '#0f7a4a', style: 'aisle' })

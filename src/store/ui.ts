@@ -43,7 +43,7 @@ interface UIState {
   quality: Quality
   toasts: Toast[]
   teleport: TeleportRequest | null
-  /** set while the player is unloading the basket at a checkout lane */
+  /** set while the player is unloading the cart at a checkout lane */
   kassa: { lane: number; startedAt: number } | null
   setKassa: (k: { lane: number; startedAt: number } | null) => void
   setHovered: (h: Hover | null) => void
@@ -107,7 +107,13 @@ export const input = {
 
 export const player = { x: 0, z: 0, yaw: 0, pitch: 0, moving: false }
 
-/** Where the last picked product sits on the shelf, so the basket can animate it flying in. */
-export const basketFx = {
+/** Remembered for the receipt: which till and cashier served the last purchase. */
+export const LAST_KASSA_KEY = 'bozor-last-kassa'
+
+/** The shopping cart the player pushes: centre on the floor and heading (same convention as player.yaw). */
+export const trolley = { x: 0, z: 0, yaw: 0, ready: false }
+
+/** Where the last picked product sits on the shelf, so the cart can animate it flying in. */
+export const cartFx = {
   origin: null as null | { productId: string; x: number; y: number; z: number; at: number },
 }

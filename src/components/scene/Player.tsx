@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import type { Product } from '../../types.ts'
 import { EYE_HEIGHT, SPAWN, pickRay, resolveCollisions, type Layout } from '../../three/layout.ts'
-import { basketFx, input, player, useUI } from '../../store/ui.ts'
+import { cartFx, input, player, trolley, useUI } from '../../store/ui.ts'
 import { useCart } from '../../store/cart.ts'
 import { getProductImage } from '../../lib/packshot.ts'
 import { formatQty } from '../../lib/pricing.ts'
@@ -18,6 +18,8 @@ const WALK = 2.3
 const RUN = 4.2
 const RADIUS = 0.3
 const REACH = 3.3
+/** handle-to-centre distance of the pushed cart, measured from the player */
+export const CART_REACH = 0.98
 const MOUSE_SENS = 0.0022
 const DRAG_SENS = 0.0042
 
@@ -35,7 +37,7 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
     x: SPAWN.x,
     z: SPAWN.z,
     yaw: SPAWN.yaw,
-    pitch: -0.06,
+    pitch: -0.2,
     vx: 0,
     vz: 0,
     bob: 0,
@@ -44,11 +46,12 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
     tp: null as null | { fx: number; fz: number; fyaw: number; fpitch: number; tx: number; tz: number; tyaw: number; tpitch: number; t: number },
   })
   const ray = useRef(new THREE.Raycaster())
+  useEffect(() => () => void (trolley.ready = false), [])
 
-  /** Remember where a picked item stands so the basket can fly it in from the shelf. */
+  /** Remember where a picked item stands so the cart can fly it in from the shelf. */
   const noteOrigin = (hit: number) => {
     const b = layout.pickBoxes
-    basketFx.origin = {
+    cartFx.origin = {
       productId: products[layout.pickProduct[hit]].id,
       x: (b[hit * 6] + b[hit * 6 + 3]) / 2,
       y: b[hit * 6 + 1],
@@ -267,6 +270,39 @@ export function Player({ layout, products, mobile }: { layout: Layout; products:
       s.x = nx
       s.z = nz
       speed = Math.hypot(s.vx, s.vz)
+    }
+
+    // the cart in front: it turns with you (with a little inertia) and stops you at shelves
+    {
+      const kassa = useUI.getState().kassa
+      const want = kassa ? Math.PI : s.yaw // at the till the cart stays pointed down the lane
+      if (!trolley.ready) {
+        trolley.yaw = want
+        trolley.ready = true
+      }
+      let dy = want - trolley.yaw
+      while (dy > Math.PI) dy -= Math.PI * 2
+      while (dy < -Math.PI) dy += Math.PI * 2
+      trolley.yaw += dy * (1 - Math.exp(-(s.tp ? 14 : 7) * dt))
+      const fx = -Math.sin(trolley.yaw)
+      const fz = -Math.cos(trolley.yaw)
+      if (!s.tp) {
+        // push back from whatever the cart's body runs into (rear, middle and nose)
+        for (const [d, r] of [
+          [CART_REACH - 0.32, 0.27],
+          [CART_REACH, 0.29],
+          [CART_REACH + 0.34, 0.26],
+        ] as const) {
+          const px = s.x + fx * d
+          const pz = s.z + fz * d
+          const [rx, rz] = resolveCollisions(layout.colliders, px, pz, r)
+          s.x += rx - px
+          s.z += rz - pz
+        }
+        ;[s.x, s.z] = resolveCollisions(layout.colliders, s.x, s.z, RADIUS)
+      }
+      trolley.x = s.x + fx * CART_REACH
+      trolley.z = s.z + fz * CART_REACH
     }
 
     // natural head bob while walking

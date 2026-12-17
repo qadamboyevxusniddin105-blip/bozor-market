@@ -14,7 +14,7 @@ function bar(a: THREE.Vector3, b: THREE.Vector3, r = 0.005) {
 }
 
 /** Wire shopping cart, built procedurally (length along z, handle at -z). */
-function buildCart() {
+export function buildCart() {
   const wire: THREE.BufferGeometry[] = []
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
   // basket: tapered towards the front

@@ -1,18 +1,18 @@
-import { ScanLine, ShoppingBasket } from 'lucide-react'
+import { ScanLine, ShoppingCart } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Layout } from '../../three/layout.ts'
-import { player, useUI } from '../../store/ui.ts'
+import { LAST_KASSA_KEY, player, useUI } from '../../store/ui.ts'
 import { cartTotals, useCart } from '../../store/cart.ts'
 import { useCatalog } from '../../store/catalog.ts'
 import { formatUZS } from '../../data/catalog.ts'
-import { basketUnits } from '../scene/Basket.tsx'
+import { cartUnits } from '../scene/Trolley.tsx'
 
 function laneAt(layout: Layout) {
   return layout.lanes.findIndex((l) => player.x > l.queue.minX && player.x < l.queue.maxX && player.z > l.queue.minZ && player.z < l.queue.maxZ)
 }
 
-/** Shows up when the shopper walks into a checkout lane: unload the basket onto the belt, then pay. */
+/** Shows up when the shopper pushes the cart into a checkout lane: unload it onto the belt, then pay. */
 export function KassaPrompt({ layout, mobile }: { layout: Layout; mobile: boolean }) {
   const [lane, setLane] = useState(-1)
   const kassa = useUI((s) => s.kassa)
@@ -33,15 +33,20 @@ export function KassaPrompt({ layout, mobile }: { layout: Layout; mobile: boolea
     if (document.pointerLockElement) document.exitPointerLock()
     ui.select(null)
     ui.setCartOpen(false)
-    // step up to the belt and look down at it
-    ui.requestTeleport({ x: l.x - 0.86, z: l.beltZ0 + 0.5, yaw: -Math.PI / 2 - 0.25, pitch: -0.62 })
+    // cart goes alongside the belt, the shopper stands behind it looking at the belt and the cashier
+    ui.requestTeleport({ x: l.x - 0.86, z: l.beltZ0 - 0.62, yaw: Math.PI + 0.55, pitch: -0.42 })
     ui.setKassa({ lane, startedAt: Date.now() })
+    try {
+      localStorage.setItem(LAST_KASSA_KEY, JSON.stringify({ lane: lane + 1, cashier: l.cashier.name, at: Date.now() }))
+    } catch {
+      /* receipt just won't name the cashier */
+    }
   }
 
   // after the items are on the belt, go to the till screen
   useEffect(() => {
     if (!kassa) return
-    const units = basketUnits(useCart.getState().lines, useCatalog.getState().byId)
+    const units = cartUnits(useCart.getState().lines, useCatalog.getState().byId)
     const t = setTimeout(() => navigate('/checkout'), 900 + units * 85 + 520 + 1500)
     return () => clearTimeout(t)
   }, [kassa, navigate])
@@ -61,6 +66,7 @@ export function KassaPrompt({ layout, mobile }: { layout: Layout; mobile: boolea
 
   if (lane < 0 && !kassa) return null
   const n = kassa ? kassa.lane + 1 : lane + 1
+  const cashier = layout.lanes[n - 1].cashier.name
 
   return (
     <div
@@ -72,14 +78,14 @@ export function KassaPrompt({ layout, mobile }: { layout: Layout; mobile: boolea
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 font-display text-lg font-extrabold">{n}</span>
         {kassa ? (
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="flex items-center gap-1.5 text-sm font-semibold"><ScanLine size={16} className="text-sun-400" /> Putting your items on the belt…</p>
-            <p className="mt-0.5 text-xs text-white/60">Kassa {n} · opening the till</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold"><ScanLine size={16} className="text-sun-400" /> {cashier} is scanning your items…</p>
+            <p className="mt-0.5 text-xs text-white/60">Kassa {n} · unloading the cart onto the belt</p>
           </div>
         ) : items > 0 ? (
           <>
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="text-sm font-semibold">Kassa {n}</p>
-              <p className="mt-0.5 truncate text-xs text-white/60">Unload your basket and pay</p>
+              <p className="truncate text-sm font-semibold">Kassa {n} · {cashier}</p>
+              <p className="mt-0.5 truncate text-xs text-white/60">“Assalomu alaykum! Mahsulotlarni lentaga qo‘ying”</p>
             </div>
             <button
               onClick={start}
@@ -92,8 +98,8 @@ export function KassaPrompt({ layout, mobile }: { layout: Layout; mobile: boolea
           </>
         ) : (
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="flex items-center gap-1.5 text-sm font-semibold"><ShoppingBasket size={16} className="text-sun-400" /> Kassa {n}</p>
-            <p className="mt-0.5 text-xs text-white/60">Your basket is empty — pick something from the shelves first</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold"><ShoppingCart size={16} className="text-sun-400" /> Kassa {n} · {cashier}</p>
+            <p className="mt-0.5 text-xs text-white/60">Your cart is empty — pick something from the shelves first</p>
           </div>
         )}
       </div>

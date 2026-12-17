@@ -26,8 +26,9 @@ Runs with **no backend**: the bundled catalog (136 products) is used and orders 
 | **Navigation** | WASD / arrows, Shift to run, pointer-lock mouse look (falls back to drag-to-look), circle-vs-box collision, head bob, live minimap (click to walk there). Mobile: joystick + swipe to look + tap to pick |
 | **Interaction** | Crosshair (or cursor) hover highlights the exact item and shows name + price. Click → details panel (packshot, price, stock, barcode, description, quantity, Add to cart). **E** quick-adds, **C** opens the cart. Search and category chips fly you to the shelf and highlight the facing |
 | **Cart** | Zustand + `persist` (survives refresh). Quantities clamp to stock; weighed goods step by 0.5 kg. Drawer in the store and a full cart page |
-| **Hand basket** | You carry a basket in first person. Everything you add flies off the shelf into it and lands on the pile (tall items lie down, up to 40 shown). It sways as you walk |
-| **Kassa** | Walk into any of the 6 checkout lanes: a prompt offers to unload the basket. Items move onto the belt one by one, the belt rolls, then the checkout page opens |
+| **Shopping cart** | You push a wire cart in first person. It turns with you, rolls with a little lag and stops you at shelves. Everything you add flies off the shelf into it (up to 60 items shown) |
+| **Kassa** | 6 checkout lanes, each with a seated cashier (Dilnoza, Jasur, Madina, Sardor, Nilufar, Bekzod) who looks at you when you queue. Roll into a lane, press **Pay**: the cart is unloaded onto the belt, the cashier scans, then the checkout page opens |
+| **Receipt** | After the order, a thermal-style receipt feeds out of the printer — stamped **DEMO** at the top (not a fiscal receipt), with the till and cashier, items, totals and payment |
 | **Checkout** | Contact, Tashkent district + address, courier / express / pickup, cash / card on delivery, Payme / Click. Live validation, server-side re-pricing when Supabase is connected, order confirmation page |
 
 ### Controls
@@ -39,7 +40,7 @@ Runs with **no backend**: the bundled catalog (136 products) is used and orders 
 | Click a product — details | Tap a product |
 | `E` add the product you're looking at | **Add** button |
 | `C` cart · `Esc` close panels | Cart button |
-| In a checkout lane: `Space` or **Pay** — unload the basket | **Pay** button |
+| In a checkout lane: `Space` or **Pay** — unload the cart | **Pay** button |
 
 Graphics quality (Low / Medium / High) is in the ⓘ panel and is chosen automatically on first visit (Low on touch devices).
 
