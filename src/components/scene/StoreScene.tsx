@@ -17,7 +17,6 @@ import { Highlight } from './Highlight.tsx'
 import { Player } from './Player.tsx'
 import { Trolley } from './Trolley.tsx'
 import { Cashiers } from './Cashiers.tsx'
-import { Helper } from './Helper.tsx'
 import { Effects } from './Effects.tsx'
 
 interface Props {
@@ -58,7 +57,6 @@ export default function StoreScene({ layout, products, quality, mobile, onReady 
       </Suspense>
       <Carts layout={layout} />
       <Cashiers layout={layout} />
-      <Helper />
       <Highlight layout={layout} products={products} />
       <Player layout={layout} products={products} mobile={mobile} />
       {/* after Player so it follows this frame's camera, not the previous one */}

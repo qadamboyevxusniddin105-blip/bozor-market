@@ -11,7 +11,6 @@ import { MiniMap } from '../components/hud/MiniMap.tsx'
 import { MobileControls } from '../components/hud/MobileControls.tsx'
 import { InfoModal } from '../components/hud/InfoModal.tsx'
 import { KassaPrompt } from '../components/hud/KassaPrompt.tsx'
-import { HelperPrompt } from '../components/hud/HelperPrompt.tsx'
 import { ResumeHint, StartOverlay } from '../components/hud/StartOverlay.tsx'
 import { buildLayout, type Layout } from '../three/layout.ts'
 import { useCatalog } from '../store/catalog.ts'
@@ -144,7 +143,6 @@ export default function StorePage() {
             <ProductPanel />
           </div>
           <KassaPrompt layout={layout} mobile={mobile} />
-          <HelperPrompt layout={layout} onCategory={onCategory} available={available} mobile={mobile} />
           <ResumeHint mobile={mobile} />
           <Toasts />
           <div data-hud>

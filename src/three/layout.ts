@@ -13,9 +13,6 @@ export const EYE_HEIGHT = 1.65
 /** names on the cashiers' badges, one per checkout lane */
 export const CASHIERS = ['Dilnoza', 'Jasur', 'Madina', 'Sardor', 'Nilufar', 'Bekzod']
 
-/** the store assistant stands near the entrance, turned towards the door */
-export const HELPER = { x: 12.3, z: 9.7, yaw: 0.2 }
-
 export const SPAWN = { x: 13, z: 13.2, yaw: 0.25 }
 
 export type MatKey =
@@ -704,9 +701,6 @@ export function buildLayout(products: Product[], quality: 'low' | 'medium' | 'hi
     carts.push({ x: -8.3, z: 1.6, rotY: -1.2 })
     collide(-8.85, 1.25, -7.75, 1.95)
   }
-
-  // the assistant (so you bump into him rather than walk through him)
-  collide(HELPER.x - 0.26, HELPER.z - 0.2, HELPER.x + 0.26, HELPER.z + 0.2)
 
   // ── Store shell colliders (front wall has an entrance only for looks) ────
   collide(STORE.minX - 1, STORE.minZ - 1, STORE.maxX + 1, STORE.minZ + 0.02, false)
