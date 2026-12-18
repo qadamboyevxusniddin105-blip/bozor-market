@@ -28,6 +28,7 @@ Runs with **no backend**: the bundled catalog (136 products) is used and orders 
 | **Cart** | Zustand + `persist` (survives refresh). Quantities clamp to stock; weighed goods step by 0.5 kg. Drawer in the store and a full cart page |
 | **Shopping cart** | You push a wire cart in first person. It turns with you, rolls with a little lag and stops you at shelves. Everything you add flies off the shelf into it (up to 60 items shown) |
 | **Kassa** | 6 checkout lanes, each with a seated cashier (Dilnoza, Jasur, Madina, Sardor, Nilufar, Bekzod) who looks at you when you queue. Roll into a lane, press **Pay**: the cart is unloaded onto the belt, the cashier scans, then the checkout page opens |
+| **Store assistant** | A helper stands by the entrance in a blue pinstripe shirt. He turns to look at you, waves when you walk up and asks “Salom! Sizga nima yordam kerak?”: find a product, walk to a department, or show the way to the checkout |
 | **Receipt** | After the order, a thermal-style receipt feeds out of the printer — stamped **DEMO** at the top (not a fiscal receipt), with the till and cashier, items, totals and payment |
 | **Checkout** | Contact, Tashkent district + address, courier / express / pickup, cash / card on delivery, Payme / Click. Live validation, server-side re-pricing when Supabase is connected, order confirmation page |
 

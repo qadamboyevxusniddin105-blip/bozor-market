@@ -107,6 +107,9 @@ export const input = {
 
 export const player = { x: 0, z: 0, yaw: 0, pitch: 0, moving: false }
 
+/** The store assistant's mouth moves until this time (performance.now ms); greetTick bumps when he greets. */
+export const helperFx = { talkUntil: 0, waveUntil: 0 }
+
 /** Remembered for the receipt: which till and cashier served the last purchase. */
 export const LAST_KASSA_KEY = 'bozor-last-kassa'
 
