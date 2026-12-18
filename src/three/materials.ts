@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Product } from '../types.ts'
-import { drawBread, drawLathe, drawPanel, drawTray, drawWrapped, seeded, shade } from '../lib/packArt.ts'
+import { drawBread, drawLathe, drawPanel, drawTray, drawWrapped, LATHE_BANDS, LABEL_FONT, readableOn, seeded, shade } from '../lib/packArt.ts'
+import { createProduceMaterial, produceKind } from './produce.ts'
 import type { MatKey } from './layout.ts'
 
 let maxAniso = 4
@@ -24,9 +25,103 @@ const pow2 = (n: number) => Math.pow(2, Math.round(Math.log2(Math.max(32, n))))
 
 /* ───────────── product materials ───────────── */
 
+/** Shared crumpled-foil height map for chip bags and wrappers (R channel drives bumpMap). */
+let crinkle: THREE.CanvasTexture | null = null
+function crinkleTexture() {
+  if (crinkle) return crinkle
+  crinkle = canvasTexture(256, 256, (ctx) => {
+    const rnd = seeded('crinkle')
+    ctx.fillStyle = '#808080'
+    ctx.fillRect(0, 0, 256, 256)
+    // overlapping facets of slightly different height
+    for (let i = 0; i < 140; i++) {
+      const g = 90 + Math.floor(rnd() * 80)
+      ctx.fillStyle = `rgba(${g},${g},${g},0.5)`
+      ctx.beginPath()
+      const x = rnd() * 256
+      const y = rnd() * 256
+      ctx.moveTo(x, y)
+      for (let k = 0; k < 3; k++) ctx.lineTo(x + (rnd() - 0.5) * 70, y + (rnd() - 0.5) * 70)
+      ctx.closePath()
+      ctx.fill()
+    }
+    // sharp crease lines
+    for (let i = 0; i < 40; i++) {
+      ctx.strokeStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.35)'
+      ctx.lineWidth = 1 + rnd() * 1.5
+      ctx.beginPath()
+      const x = rnd() * 256
+      const y = rnd() * 256
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + (rnd() - 0.5) * 90, y + (rnd() - 0.5) * 30)
+      ctx.stroke()
+    }
+  }, true)
+  crinkle.colorSpace = THREE.NoColorSpace
+  crinkle.userData.shared = true
+  return crinkle
+}
+
+/** Printed side panel of a box: brand running up the side, a nutrition table and a barcode. */
+function drawSide(ctx: CanvasRenderingContext2D, W: number, H: number, p: Product) {
+  const [c0, c1] = p.pack.colors
+  const g = ctx.createLinearGradient(0, 0, W, H)
+  g.addColorStop(0, shade(c0, 0.02))
+  g.addColorStop(1, shade(c0, -0.16))
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, W, H)
+  const ink = readableOn(c0, [c1, '#ffffff', '#111111'])
+  // brand, rotated
+  ctx.save()
+  ctx.translate(W * 0.5, H * 0.3)
+  ctx.rotate(-Math.PI / 2)
+  ctx.fillStyle = ink
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const brand = p.pack.text ?? p.brand
+  let fs = W * 0.5
+  ctx.font = `800 ${fs}px ${LABEL_FONT}`
+  while (ctx.measureText(brand).width > H * 0.5 && fs > 6) ctx.font = `800 ${(fs -= 2)}px ${LABEL_FONT}`
+  ctx.fillText(brand, 0, 0)
+  ctx.restore()
+  // nutrition table
+  const tx = W * 0.12
+  const ty = H * 0.56
+  const tw = W * 0.76
+  const th = H * 0.24
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(tx, ty, tw, th)
+  ctx.fillStyle = '#222'
+  ctx.fillRect(tx + tw * 0.06, ty + th * 0.08, tw * 0.6, Math.max(1, th * 0.07))
+  for (let i = 0; i < 6; i++) {
+    const y = ty + th * (0.24 + i * 0.12)
+    ctx.fillStyle = '#9a9a9a'
+    ctx.fillRect(tx + tw * 0.06, y, tw * (0.45 + ((i * 37) % 30) / 100), Math.max(1, th * 0.035))
+    ctx.fillRect(tx + tw * 0.78, y, tw * 0.14, Math.max(1, th * 0.035))
+  }
+  // barcode
+  const bx = W * 0.18
+  const by = H * 0.85
+  const bw = W * 0.64
+  const bh = H * 0.1
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6)
+  ctx.fillStyle = '#111'
+  const code = p.barcode
+  let x = bx
+  for (let i = 0; x < bx + bw; i++) {
+    const d = Number(code[i % code.length]) || 1
+    const lw = Math.max(1, (bw / 60) * (1 + (d % 3)))
+    if (i % 2 === 0) ctx.fillRect(x, by, lw, bh)
+    x += lw
+  }
+}
+
 export function createProductMaterial(p: Product, hiRes: boolean): THREE.Material | THREE.Material[] {
   const { shape, size, colors } = p.pack
   const R = hiRes ? 1 : 0.5
+  const kind = produceKind(p)
+  if (kind) return createProduceMaterial(p, kind)
   switch (shape) {
     case 'can':
     case 'tube': {
@@ -35,7 +130,13 @@ export function createProductMaterial(p: Product, hiRes: boolean): THREE.Materia
       const map = canvasTexture(W, Math.min(512 * R, H), (c) => drawWrapped(c, W, Math.min(512 * R, H), p))
       map.wrapS = THREE.RepeatWrapping
       map.offset.x = 0.5
-      const label = new THREE.MeshStandardMaterial({ map, metalness: shape === 'can' ? 0.55 : 0.1, roughness: shape === 'can' ? 0.32 : 0.45 })
+      const label = new THREE.MeshPhysicalMaterial({
+        map,
+        metalness: shape === 'can' ? 0.6 : 0.1,
+        roughness: shape === 'can' ? 0.26 : 0.4,
+        clearcoat: shape === 'can' ? 0.8 : 0.3,
+        clearcoatRoughness: 0.12,
+      })
       const cap =
         shape === 'can'
           ? new THREE.MeshStandardMaterial({ color: '#c9cdd2', metalness: 0.9, roughness: 0.28 })
@@ -50,15 +151,17 @@ export function createProductMaterial(p: Product, hiRes: boolean): THREE.Materia
       const map = canvasTexture(S, S, (c) => drawLathe(c, S, S, p))
       map.wrapS = THREE.RepeatWrapping
       map.offset.x = 0.5
-      return [
-        new THREE.MeshPhysicalMaterial({
-          map,
-          roughness: shape === 'glass' ? 0.08 : shape === 'bottle' ? 0.16 : 0.35,
-          clearcoat: shape === 'tub' ? 0.2 : 1,
-          clearcoatRoughness: 0.1,
-          metalness: 0,
-        }),
-      ]
+      const m = new THREE.MeshPhysicalMaterial({
+        map,
+        roughness: shape === 'glass' ? 0.06 : shape === 'bottle' ? 0.12 : 0.35,
+        clearcoat: shape === 'tub' ? 0.2 : 1,
+        clearcoatRoughness: 0.06,
+        metalness: 0,
+        specularIntensity: 1,
+      })
+      const band = LATHE_BANDS[shape]
+      if (band) liquidShader(m, band)
+      return [m]
     }
     case 'tray': {
       const W = 256 * R * 2
@@ -103,15 +206,26 @@ export function createProductMaterial(p: Product, hiRes: boolean): THREE.Materia
       const H = Math.min(1024 * R, pow2((W * size[1]) / size[0]))
       const map = canvasTexture(W, H, (c) => drawPanel(c, 0, 0, W, H, p))
       const foil = shape === 'bag' || shape === 'bar'
-      const label = new THREE.MeshStandardMaterial({
+      const bump = foil ? crinkleTexture() : null
+      const label = new THREE.MeshPhysicalMaterial({
         map,
-        metalness: foil ? 0.35 : 0,
-        roughness: foil ? 0.32 : shape === 'jug' ? 0.3 : 0.6,
+        bumpMap: bump,
+        bumpScale: 1.6,
+        metalness: foil ? 0.45 : 0,
+        roughness: foil ? 0.3 : shape === 'jug' ? 0.3 : 0.55,
+        clearcoat: foil ? 0.5 : shape === 'carton' || shape === 'box' ? 0.35 : 0.2,
+        clearcoatRoughness: 0.25,
       })
-      const side = new THREE.MeshStandardMaterial({
-        color: shade(colors[0], -0.12),
-        metalness: foil ? 0.35 : 0,
-        roughness: foil ? 0.35 : 0.6,
+      // printed side panels for proper boxes; plain colour for thin / soft packs
+      const printedSides = (shape === 'box' || shape === 'carton') && size[2] > 0.035
+      const side = new THREE.MeshPhysicalMaterial({
+        color: printedSides ? '#ffffff' : shade(colors[0], -0.12),
+        map: printedSides ? canvasTexture(64 * (hiRes ? 2 : 1), 128 * (hiRes ? 2 : 1), (c) => drawSide(c, 64 * (hiRes ? 2 : 1), 128 * (hiRes ? 2 : 1), p)) : null,
+        bumpMap: bump,
+        bumpScale: 1.6,
+        metalness: foil ? 0.45 : 0,
+        roughness: foil ? 0.32 : 0.55,
+        clearcoat: printedSides ? 0.35 : 0,
       })
       return [label, side]
     }
@@ -121,9 +235,36 @@ export function createProductMaterial(p: Product, hiRes: boolean): THREE.Materia
 export function disposeMaterial(m: THREE.Material | THREE.Material[]) {
   for (const x of Array.isArray(m) ? m : [m]) {
     const mm = x as THREE.MeshStandardMaterial
-    mm.map?.dispose()
+    if (mm.map && !mm.map.userData.shared) mm.map.dispose()
     x.dispose()
   }
+}
+
+/**
+ * Fake volume for liquid in bottles: the liquid darkens towards the silhouette (light travels
+ * through more of it) and glows a little where it faces the viewer. Label and cap bands are
+ * left alone. band = [label bottom, label top, fill line, cap start] in texture v.
+ */
+function liquidShader(m: THREE.MeshPhysicalMaterial, band: [number, number, number, number]) {
+  const uBand = { value: new THREE.Vector4(...band) }
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uBand = uBand
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uBand;').replace(
+      '#include <opaque_fragment>',
+      `{
+        float vv = vMapUv.y;
+        float onLabel = step( uBand.x, vv ) * step( vv, uBand.y );
+        float liquid = step( vv, uBand.z ) * ( 1.0 - onLabel );
+        float clearPart = step( uBand.z, vv ) * step( vv, uBand.w );
+        float ndv = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+        outgoingLight *= mix( 1.0, mix( 0.42, 1.12, pow( ndv, 0.65 ) ), liquid );
+        outgoingLight += diffuseColor.rgb * liquid * 0.22 * pow( ndv, 3.0 );
+        outgoingLight = mix( outgoingLight, outgoingLight * 0.75 + vec3( 0.12 ) * ( 1.0 - ndv ), clearPart );
+      }
+      #include <opaque_fragment>`,
+    )
+  }
+  m.customProgramCacheKey = () => 'liquid-bottle'
 }
 
 /* ───────────── environment textures ───────────── */

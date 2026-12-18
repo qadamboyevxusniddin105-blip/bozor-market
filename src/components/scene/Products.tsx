@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { Product } from '../../types.ts'
 import type { Layout } from '../../three/layout.ts'
-import { getPackGeometry } from '../../three/geometries.ts'
+import { getProductGeometry } from '../../three/geometries.ts'
 import { createProductMaterial, disposeMaterial } from '../../three/materials.ts'
 
 const CELL = 7
@@ -57,7 +57,7 @@ function ChunkMesh({ geometry, material, chunk, maxDist }: { geometry: THREE.Buf
 }
 
 function ProductMeshes({ product, matrices, colours, hiRes, maxDist }: { product: Product; matrices: Float32Array; colours: Float32Array | null; hiRes: boolean; maxDist: number }) {
-  const geometry = getPackGeometry(product.pack.shape)
+  const geometry = getProductGeometry(product)
   const material = useMemo(() => createProductMaterial(product, hiRes), [product, hiRes])
   useEffect(() => () => disposeMaterial(material), [material])
   const chunks = useMemo(() => chunkify(matrices, colours), [matrices, colours])

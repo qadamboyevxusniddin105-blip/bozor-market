@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { Product } from '../../types.ts'
 import type { Layout } from '../../three/layout.ts'
-import { getPackGeometry, PRODUCE_SHAPES } from '../../three/geometries.ts'
+import { getProductGeometry, PRODUCE_SHAPES } from '../../three/geometries.ts'
 import { createProductMaterial, disposeMaterial } from '../../three/materials.ts'
 import { useCart } from '../../store/cart.ts'
 import { useCatalog } from '../../store/catalog.ts'
@@ -145,7 +145,7 @@ interface Flight {
 /* ───────────── one instanced mesh per product in the cart ───────────── */
 
 function CartProduct({ product, count, hiRes, register }: { product: Product; count: number; hiRes: boolean; register: (id: string, m: THREE.InstancedMesh | null) => void }) {
-  const geometry = getPackGeometry(product.pack.shape)
+  const geometry = getProductGeometry(product)
   const material = useMemo(() => createProductMaterial(product, hiRes), [product, hiRes])
   useEffect(() => () => disposeMaterial(material), [material])
   const ref = useRef<THREE.InstancedMesh>(null)

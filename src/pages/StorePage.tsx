@@ -54,6 +54,7 @@ export default function StorePage() {
         const t0 = performance.now()
         const l = buildLayout(useCatalog.getState().products, quality)
         console.info(`[store] layout: ${l.stats.items} items, ${l.stats.facings} facings in ${Math.round(performance.now() - t0)} ms`)
+        if (import.meta.env.DEV) Object.assign(window, { __layout: l, __products: useCatalog.getState().products })
         setLayout(l)
       }, 30),
     )

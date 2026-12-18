@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import type { PackShape } from '../types.ts'
+import type { PackShape, Product } from '../types.ts'
+import { getProduceGeometry, produceKind, weldLatheSeam } from './produce.ts'
 import { PROFILES } from '../lib/packArt.ts'
 
 /**
@@ -53,6 +54,57 @@ function lathe(radius: (y: number) => number, steps = 28, segments = 18) {
   pts.push(new THREE.Vector2(0.0001, 1))
   const g = new THREE.LatheGeometry(pts, segments)
   return singleGroup(normalise(g), 0)
+}
+
+/**
+ * Lathe through explicit (radius, height) samples — dense only where the outline turns.
+ * uv.v is set to the real height so label bands line up exactly. Optional per-vertex lobes.
+ */
+function latheSamples(samples: [number, number][], segments: number, lobes?: (phi: number, y: number) => number) {
+  const pts = samples.map(([r, y]) => new THREE.Vector2(Math.max(0.0005, r), y))
+  const g = new THREE.LatheGeometry(pts, segments)
+  const pos = g.attributes.position as THREE.BufferAttribute
+  const uv = g.attributes.uv as THREE.BufferAttribute
+  let maxY = 0
+  for (let i = 0; i < pos.count; i++) maxY = Math.max(maxY, pos.getY(i))
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i)
+    if (lobes) {
+      const k = lobes(Math.atan2(pos.getX(i), pos.getZ(i)), y / maxY)
+      pos.setX(i, pos.getX(i) * k)
+      pos.setZ(i, pos.getZ(i) * k)
+    }
+    uv.setY(i, y / maxY)
+  }
+  g.computeVertexNormals()
+  weldLatheSeam(g, segments, pts.length)
+  return singleGroup(normalise(g), 0)
+}
+
+/** Drinks can: domed base, straight wall, tapered neck, rolled rim and recessed lid. */
+function drinksCan() {
+  return latheSamples(
+    [
+      [0, 0.035], [0.37, 0.0], [0.48, 0.02], [0.5, 0.045], [0.5, 0.88], [0.485, 0.915], [0.44, 0.955],
+      [0.415, 0.975], [0.42, 0.99], [0.405, 1.0], [0.375, 0.975], [0, 0.975],
+    ],
+    14,
+  )
+}
+
+/** PET bottle: petaloid base, grip grooves, label panel, shoulder, neck with support ring and ribbed cap. */
+function petBottle() {
+  const P = PROFILES.bottle
+  const ys = [0, 0.02, 0.04, 0.11, 0.12, 0.13, 0.23, 0.24, 0.25, 0.6, 0.66, 0.72, 0.78, 0.84, 0.879, 0.881, 0.886, 0.894, 0.899, 0.901, 0.92, 0.921, 0.995, 1]
+  const samples: [number, number][] = [[0, 0.018], ...ys.map((y) => [P(y), y] as [number, number]), [0, 1]]
+  return latheSamples(samples, 12, (phi, y) => (y < 0.035 ? 1 - 0.07 * Math.max(0, Math.cos(phi * 5)) : y > 0.925 ? 1 + 0.025 * Math.cos(phi * 28) : 1))
+}
+
+function glassBottle() {
+  const P = PROFILES.glass
+  const ys = [0, 0.02, 0.55, 0.62, 0.69, 0.76, 0.9, 0.901, 0.92, 0.921, 0.93, 0.931, 1]
+  const samples: [number, number][] = [[0, 0.03], ...ys.map((y) => [P(y), y] as [number, number]), [0, 1]]
+  return latheSamples(samples, 12, (phi, y) => (y > 0.93 ? 1 + 0.03 * Math.cos(phi * 21) : 1))
 }
 
 function flatbread() {
@@ -193,16 +245,16 @@ export function getPackGeometry(shape: PackShape): THREE.BufferGeometry {
   let g: THREE.BufferGeometry
   switch (shape) {
     case 'can':
-      g = cylinder(14)
+      g = drinksCan()
       break
     case 'tube':
       g = cylinder(16)
       break
     case 'bottle':
-      g = lathe(PROFILES.bottle, 20, 12)
+      g = petBottle()
       break
     case 'glass':
-      g = lathe(PROFILES.glass, 18, 12)
+      g = glassBottle()
       break
     case 'jar':
       g = lathe(PROFILES.jar, 12, 16)
@@ -265,3 +317,9 @@ export const BAKED_SHAPES: PackShape[] = ['loaf', 'flatbread']
 
 /** Shapes whose label wraps around a cylinder/lathe (u = angle, front at u = 0). */
 export const WRAPPED_SHAPES: PackShape[] = ['can', 'tube', 'bottle', 'glass', 'jar', 'tub']
+
+/** Geometry for one product: a real produce silhouette when we know the kind, else its pack shape. */
+export function getProductGeometry(p: Product): THREE.BufferGeometry {
+  const k = produceKind(p)
+  return k ? getProduceGeometry(k) : getPackGeometry(p.pack.shape)
+}
