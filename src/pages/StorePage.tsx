@@ -12,6 +12,8 @@ import { MobileControls } from '../components/hud/MobileControls.tsx'
 import { InfoModal } from '../components/hud/InfoModal.tsx'
 import { KassaPrompt } from '../components/hud/KassaPrompt.tsx'
 import { ResumeHint, StartOverlay } from '../components/hud/StartOverlay.tsx'
+import { RotateOverlay } from '../components/hud/RotateOverlay.tsx'
+import { enterGameScreen, exitGameScreen } from '../lib/gameScreen.ts'
 import { buildLayout, type Layout } from '../three/layout.ts'
 import { useCatalog } from '../store/catalog.ts'
 import { useUI } from '../store/ui.ts'
@@ -68,8 +70,9 @@ export default function StorePage() {
       ui.setCartOpen(false)
       ui.setStarted(false)
       ui.setFocus(null)
+      if (mobile) void exitGameScreen()
     },
-    [],
+    [mobile],
   )
 
   const focusTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -113,7 +116,8 @@ export default function StorePage() {
 
   const enter = () => {
     useUI.getState().setStarted(true)
-    if (!mobile) {
+    if (mobile) void enterGameScreen()
+    else {
       const canvas = surface.current?.querySelector('canvas')
       try {
         const p = canvas?.requestPointerLock() as unknown as Promise<void> | undefined
@@ -125,7 +129,7 @@ export default function StorePage() {
   }
 
   return (
-    <div ref={surface} className="fixed inset-0 select-none overflow-hidden bg-ink-950" data-testid="store-root">
+    <div ref={surface} className="fixed inset-0 select-none overflow-hidden overscroll-none bg-ink-950" data-testid="store-root">
       {layout && <StoreScene layout={layout} products={products} quality={quality} mobile={mobile} onReady={() => setSceneReady(true)} />}
       {!sceneReady && <LoadingScreen label={layout ? 'Turning on the lights…' : 'Stocking the shelves…'} progress={layout ? 0.8 : 0.4} />}
       {layout && sceneReady && (
@@ -135,7 +139,10 @@ export default function StorePage() {
             <CategoryBar onGo={onCategory} available={available} />
           </div>
           <Crosshair mobile={mobile} />
-          <div className="pointer-events-none absolute bottom-3 left-3 z-20 sm:bottom-4 sm:left-4" data-hud style={mobile ? { bottom: 'auto', top: 124 } : undefined}>
+          <div
+            className={`pointer-events-none absolute z-20 ${mobile ? 'left-3 top-[124px] short:left-[max(0.5rem,env(safe-area-inset-left))] short:top-[50px]' : 'bottom-3 left-3 sm:bottom-4 sm:left-4'}`}
+            data-hud
+          >
             <MiniMap layout={layout} compact={mobile} />
           </div>
           {mobile && <MobileControls surface={surface} />}
@@ -150,6 +157,7 @@ export default function StorePage() {
           </div>
           <InfoModal layout={layout} />
           <StartOverlay mobile={mobile} onEnter={enter} />
+          {mobile && <RotateOverlay />}
         </>
       )}
     </div>

@@ -10,12 +10,12 @@ export function StartOverlay({ mobile, onEnter }: { mobile: boolean; onEnter: ()
   const started = useUI((s) => s.started)
   if (started) return null
   return (
-    <div className="absolute inset-0 z-[65] grid place-items-center bg-gradient-to-b from-black/50 via-black/30 to-black/60 p-4" data-hud>
-      <div className="glass w-full max-w-md rounded-3xl p-7 text-white shadow-2xl animate-fade-up">
+    <div className="absolute inset-0 z-[65] grid place-items-center overflow-y-auto bg-gradient-to-b from-black/50 via-black/30 to-black/60 p-4 short:p-3" data-hud>
+      <div className="glass w-full max-w-md rounded-3xl p-7 text-white short:max-w-2xl short:rounded-2xl short:p-5 shadow-2xl animate-fade-up">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sun-400">Xush kelibsiz · Welcome</p>
-        <h1 className="mt-2 text-3xl font-extrabold leading-tight">You are at the entrance of {STORE_INFO.name}</h1>
-        <p className="mt-2 text-sm text-white/65">Push your cart down the aisles and pick anything off the shelves — it lands in the cart. When you’re done, roll into a checkout lane (Kassa): the cashier scans it all and you leave with a receipt.</p>
-        <ul className="mt-6 space-y-3 text-sm">
+        <h1 className="mt-2 text-3xl font-extrabold leading-tight short:mt-1 short:text-xl">You are at the entrance of {STORE_INFO.name}</h1>
+        <p className="mt-2 text-sm text-white/65 short:hidden">Push your cart down the aisles and pick anything off the shelves — it lands in the cart. When you’re done, roll into a checkout lane (Kassa): the cashier scans it all and you leave with a receipt.</p>
+        <ul className="mt-6 space-y-3 text-sm short:mt-3 short:grid short:grid-cols-3 short:gap-2 short:space-y-0 short:text-xs">
           {mobile ? (
             <>
               <li className="flex items-center gap-3"><Move size={18} className="text-brand-400" /> Left joystick to walk</li>
@@ -43,7 +43,7 @@ export function StartOverlay({ mobile, onEnter }: { mobile: boolean; onEnter: ()
             </>
           )}
         </ul>
-        <button onClick={onEnter} className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-sun-400 py-3.5 font-display text-base font-bold text-ink-950 transition hover:bg-sun-300 active:scale-[0.98]" data-testid="enter-store">
+        <button onClick={onEnter} className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-sun-400 py-3.5 short:mt-4 short:py-3 font-display text-base font-bold text-ink-950 transition hover:bg-sun-300 active:scale-[0.98]" data-testid="enter-store">
           <ShoppingBasket size={20} /> Start shopping
         </button>
       </div>

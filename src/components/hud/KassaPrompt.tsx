@@ -70,7 +70,7 @@ export function KassaPrompt({ layout, mobile }: { layout: Layout; mobile: boolea
 
   return (
     <div
-      className={`pointer-events-none absolute left-1/2 z-20 w-[min(92vw,400px)] -translate-x-1/2 ${mobile ? 'bottom-[188px]' : 'bottom-20'}`}
+      className={`pointer-events-none absolute left-1/2 z-20 w-[min(92vw,400px)] -translate-x-1/2 ${mobile ? 'bottom-[188px] short:bottom-3 short:w-[min(52vw,420px)]' : 'bottom-20'}`}
       data-hud
       data-testid="kassa-prompt"
     >

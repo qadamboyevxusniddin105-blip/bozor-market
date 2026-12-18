@@ -40,12 +40,12 @@ export function ProductPanel() {
 
   return (
     <aside
-      className="absolute inset-x-0 bottom-0 z-40 max-h-[82vh] overflow-y-auto rounded-t-3xl bg-white shadow-2xl shadow-black/40 animate-fade-up sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[132px] sm:w-[380px] sm:rounded-3xl sm:animate-slide-in"
+      className="absolute inset-x-0 bottom-0 z-40 max-h-[82vh] overflow-y-auto rounded-t-3xl bg-white shadow-2xl shadow-black/40 animate-fade-up sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[132px] sm:w-[380px] sm:rounded-3xl sm:animate-slide-in short:top-[52px] short:right-[max(0.5rem,env(safe-area-inset-right))] short:max-h-[calc(100dvh-60px)] short:w-[340px] short:rounded-2xl"
       data-testid="product-panel"
       onMouseDown={(e) => e.stopPropagation()}
     >
       <div className="relative">
-        <ProductImage product={p} className="h-44 w-full sm:h-64" />
+        <ProductImage product={p} className="h-44 w-full sm:h-64 short:h-32" />
         <button onClick={() => select(null)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink-700 shadow-md transition hover:bg-white" aria-label="Close product details">
           <X size={18} />
         </button>

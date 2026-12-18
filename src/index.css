@@ -2,6 +2,9 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/plus-jakarta-sans';
 
+/* phone held sideways: compact game HUD */
+@custom-variant short (@media (orientation: landscape) and (max-height: 520px));
+
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, sans-serif;
@@ -33,6 +36,7 @@
   --animate-fade-up: fade-up 0.5s var(--ease-spring) both;
   --animate-pop: pop 0.35s var(--ease-spring) both;
   --animate-slide-in: slide-in 0.45s var(--ease-spring) both;
+  --animate-rotate-phone: rotate-phone 2.4s var(--ease-spring) infinite;
   --animate-print: print 1.8s cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 
@@ -53,12 +57,18 @@
   from { transform: translateY(-100%); }
   to { transform: none; }
 }
+@keyframes rotate-phone {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
 @keyframes bump {
   0%, 100% { transform: scale(1); }
   40% { transform: scale(1.18); }
 }
 
 html, body, #root { height: 100%; }
+html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 body {
   @apply bg-ink-50 text-ink-900 font-sans antialiased;
   -webkit-tap-highlight-color: transparent;

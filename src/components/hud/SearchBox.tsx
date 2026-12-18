@@ -40,7 +40,7 @@ export function SearchBox({ onFind }: { onFind: (productId: string) => void }) {
 
   return (
     <div className="relative">
-      <div className="glass flex h-12 items-center gap-2 rounded-2xl px-3.5 text-white shadow-2xl shadow-black/20 focus-within:ring-2 focus-within:ring-brand-400/60">
+      <div className="glass flex h-12 items-center gap-2 rounded-2xl px-3.5 text-white short:h-10 short:rounded-xl shadow-2xl shadow-black/20 focus-within:ring-2 focus-within:ring-brand-400/60">
         <Search size={18} className="shrink-0 text-white/60" />
         <input
           ref={inputRef}
@@ -71,11 +71,11 @@ export function SearchBox({ onFind }: { onFind: (productId: string) => void }) {
         )}
       </div>
       {open && q.trim() && (
-        <div className="absolute inset-x-0 top-14 overflow-hidden rounded-2xl bg-white shadow-2xl shadow-black/30 ring-1 ring-black/5 animate-pop">
+        <div className="absolute inset-x-0 top-14 overflow-hidden rounded-2xl bg-white short:right-auto short:top-12 short:w-[min(420px,calc(100vw-280px))] short:min-w-full shadow-2xl shadow-black/30 ring-1 ring-black/5 animate-pop">
           {results.length === 0 ? (
             <p className="px-4 py-5 text-sm text-ink-500">No products match “{q}”.</p>
           ) : (
-            <ul className="max-h-[60vh] overflow-auto py-1.5" role="listbox">
+            <ul className="max-h-[60vh] overflow-auto py-1.5 short:max-h-[calc(100dvh-64px)]" role="listbox">
               {results.map((p, i) => (
                 <li
                   key={p.id}

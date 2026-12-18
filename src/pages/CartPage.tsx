@@ -5,6 +5,7 @@ import { ProductImage } from '../components/ui/ProductImage.tsx'
 import { QtyStepper } from '../components/ui/QtyStepper.tsx'
 import { useCart, cartTotals } from '../store/cart.ts'
 import { useCatalog } from '../store/catalog.ts'
+import { enterGameScreen } from '../lib/gameScreen.ts'
 import { CATEGORY_BY_ID, formatUZS } from '../data/catalog.ts'
 import { DELIVERY_OPTIONS } from '../lib/pricing.ts'
 
@@ -41,7 +42,7 @@ export default function CartPage() {
             </div>
             <h2 className="mt-5 text-xl font-bold">Your cart is empty</h2>
             <p className="mt-1 text-ink-500">Head into the store and pick something from the shelves.</p>
-            <Link to="/store" className="btn-primary mt-6">Enter the store <ArrowRight size={17} /></Link>
+            <Link to="/store" onClick={() => void enterGameScreen()} className="btn-primary mt-6">Enter the store <ArrowRight size={17} /></Link>
           </div>
         ) : (
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
