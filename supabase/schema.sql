@@ -179,6 +179,10 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+-- explicit privileges, so this works whether or not the project grants API access to new tables automatically
+revoke all on public.profiles from anon;
+grant select, insert, update on public.profiles to authenticated;
+
 drop policy if exists "own profile: read" on public.profiles;
 create policy "own profile: read" on public.profiles for select to authenticated using (id = auth.uid());
 drop policy if exists "own profile: insert" on public.profiles;
