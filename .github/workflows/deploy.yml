@@ -29,6 +29,10 @@ jobs:
       - run: npx vite build --base=./
         env:
           VITE_HASH_ROUTER: '1'
+          # Optional: set these repository secrets to turn on accounts (e-mail code sign-up) and server-side orders.
+          # Without them the site runs as a guest-only demo.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -13,7 +13,10 @@ export function getSupabase(): Promise<SupabaseClient | null> {
   if (!isSupabaseConfigured) return Promise.resolve(null)
   if (!client) {
     client = import('@supabase/supabase-js').then(({ createClient }) =>
-      createClient(url!, key!, { auth: { persistSession: false } }),
+      createClient(url!, key!, {
+        // keep shoppers signed in between visits; codes are typed in, so no magic-link URL parsing
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'bozor-auth' },
+      }),
     )
   }
   return client

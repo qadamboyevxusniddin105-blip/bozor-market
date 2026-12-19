@@ -1,5 +1,5 @@
 import { AlertCircle, Banknote, CreditCard, Loader2, Lock, MapPin, ShieldCheck, Smartphone, Store, Truck, Zap } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PageHeader } from '../components/ui/PageHeader.tsx'
 import { ProductImage } from '../components/ui/ProductImage.tsx'
@@ -11,6 +11,8 @@ import { placeOrder } from '../services/orders.ts'
 import { onlinePaymentStatus, startOnlinePayment, type OnlineProvider } from '../services/payments.ts'
 import type { DeliveryMethod, PaymentMethod } from '../types.ts'
 import { isSupabaseConfigured } from '../lib/supabase.ts'
+import { formatPhone } from '../lib/phone.ts'
+import { useAuth } from '../store/auth.ts'
 
 const DISTRICTS = [
   'Bektemir', 'Chilonzor', 'Mirobod', "Mirzo Ulug'bek", 'Olmazor', 'Sergeli', 'Shayxontohur',
@@ -19,15 +21,6 @@ const DISTRICTS = [
 
 const DELIVERY_ICONS = { standard: Truck, express: Zap, pickup: Store }
 const PAYMENT_ICONS = { cash: Banknote, card_on_delivery: CreditCard, payme: Smartphone, click: Smartphone }
-
-/** Formats raw digits as +998 XX XXX XX XX */
-function formatPhone(raw: string) {
-  let d = raw.replace(/\D/g, '')
-  if (d.startsWith('998')) d = d.slice(3)
-  d = d.slice(0, 9)
-  const parts = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean)
-  return '+998 ' + parts.join(' ')
-}
 
 type Errors = Partial<Record<'fullName' | 'phone' | 'email' | 'district' | 'street' | 'form', string>>
 
@@ -49,6 +42,14 @@ export default function CheckoutPage() {
   const [comment, setComment] = useState('')
   const [payment, setPayment] = useState<PaymentMethod>('cash')
   const [attempted, setAttempted] = useState(false)
+  // signed-in shoppers: prefill contact details from the account
+  const profile = useAuth((s) => s.profile)
+  useEffect(() => {
+    if (!profile) return
+    setFullName((v) => v || `${profile.firstName} ${profile.lastName}`)
+    setPhone((v) => (v.replace(/\D/g, '').length > 3 ? v : profile.phone))
+    setEmail((v) => v || profile.email)
+  }, [profile])
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 

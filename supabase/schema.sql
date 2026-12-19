@@ -164,3 +164,29 @@ revoke all on function public.place_order(jsonb, jsonb, text, text, jsonb) from 
 revoke all on function public.get_order(uuid) from public;
 grant execute on function public.place_order(jsonb, jsonb, text, text, jsonb) to anon, authenticated;
 grant execute on function public.get_order(uuid) to anon, authenticated;
+
+-- ── Shopper accounts ────────────────────────────────────────────────────────
+-- Sign-in is Supabase Auth e-mail OTP (6-digit code). The profile is filled in right after the first sign-in.
+create table if not exists public.profiles (
+  id         uuid primary key references auth.users (id) on delete cascade,
+  email      text,
+  first_name text not null check (char_length(trim(first_name)) between 2 and 60),
+  last_name  text not null check (char_length(trim(last_name)) between 2 and 60),
+  phone      text not null check (phone ~ '^\+998 \d{2} \d{3} \d{2} \d{2}$'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "own profile: read" on public.profiles;
+create policy "own profile: read" on public.profiles for select to authenticated using (id = auth.uid());
+drop policy if exists "own profile: insert" on public.profiles;
+create policy "own profile: insert" on public.profiles for insert to authenticated with check (id = auth.uid());
+drop policy if exists "own profile: update" on public.profiles;
+create policy "own profile: update" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+create or replace function public.touch_profile() returns trigger language plpgsql as $$
+begin new.updated_at := now(); return new; end $$;
+drop trigger if exists profiles_touch on public.profiles;
+create trigger profiles_touch before update on public.profiles for each row execute function public.touch_profile();

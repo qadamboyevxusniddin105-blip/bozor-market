@@ -61,6 +61,17 @@ RLS: products are public read-only; `orders` / `order_items` have no client acce
 
 The schema was executed against PostgreSQL 16 during development: happy path, re-pricing, stock decrement, free-delivery threshold, every validation error and the permission rules were checked.
 
+### Accounts (sign-up with an e-mail code)
+
+`/auth` signs shoppers up without a password: they enter their e-mail (Gmail or any other), Supabase Auth mails a one-time code, they type it in, then add first name, last name and phone (`profiles` table, RLS: each user reads and writes only their own row). The store and checkout require an account when Supabase is configured; checkout is prefilled from the profile. Without Supabase the page says sign-up isn't connected and the store stays open to guests.
+
+To turn it on:
+
+1. Run `supabase/schema.sql` (it creates `profiles` and its policies).
+2. **Authentication → Providers → Email**: enabled. **Authentication → Email Templates → Magic Link**: put the code in the mail, e.g. `<h2>Bozor Market</h2><p>Tasdiqlash kodingiz: <b>{{ .Token }}</b></p>` — without `{{ .Token }}` Supabase sends a link instead of a code.
+3. **Authentication → SMTP Settings**: add your own SMTP (Resend, Brevo, Gmail with an app password…). Supabase's built-in mailer only delivers to the project's team members and a few messages an hour, so real shoppers would not receive codes.
+4. GitHub → repo **Settings → Secrets and variables → Actions**: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings → API). The next deploy picks them up.
+
 ### Online payments (Payme / Click)
 
 ```
